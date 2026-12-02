@@ -204,6 +204,9 @@ runs:
       with:
         sarif_file: trivy-results-docker.sarif
         category: ${{ inputs.image_basename }}${{ inputs.image_suffix }}
+        # Don't wait for GitHub to process the results: nothing uses them in this job,
+        # and the wait takes minutes before timing out.
+        wait-for-processing: false
 
     - name: Display link to Trivy results
       continue-on-error: true # this step doesn't work in private repositories
