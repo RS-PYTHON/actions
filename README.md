@@ -56,6 +56,26 @@ jobs:
       actions: write # to delete the old caches
 ```
 
+#### Trivy version
+
+All the Trivy scans use the same Trivy version, declared in
+[.github/actions/restore-trivy-cache/trivy-version.Dockerfile](.github/actions/restore-trivy-cache/trivy-version.Dockerfile)
+(`FROM aquasec/trivy:<version>`). This Dockerfile is never built: Dependabot can't update the `version` input of
+`aquasecurity/trivy-action`, but it can update a Docker image tag, so it opens a pull request for each new Trivy release.
+The `restore-trivy-cache` action returns this version in its `trivy-version` output. Pass it to each Trivy step:
+
+```yaml
+- name: Restore the Trivy databases from the cache
+  id: restore-trivy-cache
+  uses: RS-PYTHON/actions/.github/actions/restore-trivy-cache@develop
+
+- name: Run Trivy
+  uses: aquasecurity/trivy-action@<sha> # <tag>
+  with:
+    version: ${{ steps.restore-trivy-cache.outputs.trivy-version }}
+    cache: false # restored by restore-trivy-cache
+```
+
 ### Composite actions
 
 | Action | Description |
@@ -67,7 +87,7 @@ jobs:
 | [need-integration-tests](.github/actions/need-integration-tests/action.yml) | Check if the integration tests (Docker images and [rs-demo](https://github.com/RS-PYTHON/rs-demo) tests) must run: always, except for the Dependabot pull requests that only update GitHub Actions or development dependencies. |
 | [publish-docker](.github/actions/publish-docker/action.yml) | Build and push a Docker image, and scan it with Trivy. The names of the pushed images are saved for `tag-push-docker`. |
 | [report-notebooks](.github/actions/report-notebooks/action.yml) | Report the notebooks executed by [papermill](https://papermill.readthedocs.io/) (e.g. the [rs-demo](https://github.com/RS-PYTHON/rs-demo) notebooks): a table of the failed notebooks with their exact error (or the error of the run itself, from its log), in the job summary and in a pull request comment, updated by each new run. |
-| [restore-trivy-cache](.github/actions/restore-trivy-cache/action.yml) | Restore the Trivy databases saved by `reusable-update-trivy-cache.yml` and skip their update in the next Trivy steps (to call before `aquasecurity/trivy-action` with `cache: false`). |
+| [restore-trivy-cache](.github/actions/restore-trivy-cache/action.yml) | Restore the Trivy databases saved by `reusable-update-trivy-cache.yml` and skip their update in the next Trivy steps (to call before `aquasecurity/trivy-action` with `cache: false`). Also return the Trivy version to use, updated by Dependabot (see [Trivy version](#trivy-version)). |
 | [set-binary-env](.github/actions/set-binary-env/action.yml) | Set the variables of the publication of the Docker images from the git context: branch name, Docker tags, debug mode. |
 | [setup-uv](.github/actions/setup-uv/action.yml) | Install Python and [uv](https://docs.astral.sh/uv/). |
 | [tag-push-docker](.github/actions/tag-push-docker/action.yml) | Tag and push the temporary Docker images of all the `publish-docker` steps of the workflow run (e.g. in a matrix) with their final tags, after the tests have passed. |

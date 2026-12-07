@@ -197,6 +197,7 @@ jobs:
           ref: ${{ inputs.caller-ref }}
 
       - name: Restore the Trivy databases from the cache
+        id: restore-trivy-cache
         uses: RS-PYTHON/actions/.github/actions/restore-trivy-cache@develop
 
       - name: Scan local filesystem
@@ -205,7 +206,7 @@ jobs:
           TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db:2
           TRIVY_JAVA_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-java-db:1
         with:
-          version: v0.76.2
+          version: ${{ steps.restore-trivy-cache.outputs.trivy-version }} # see restore-trivy-cache/trivy-version.Dockerfile
           cache: false # restored by restore-trivy-cache
           scan-type: fs
           ignore-unfixed: true
@@ -220,7 +221,7 @@ jobs:
           TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db:2
           TRIVY_JAVA_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-java-db:1
         with:
-          version: v0.76.2
+          version: ${{ steps.restore-trivy-cache.outputs.trivy-version }} # see restore-trivy-cache/trivy-version.Dockerfile
           cache: false # restored by restore-trivy-cache
           scan-type: config
           ignore-unfixed: true
