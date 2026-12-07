@@ -18,15 +18,37 @@ description: >
   and skip the databases update in the next aquasecurity/trivy-action steps of the job.
   Call it before these steps, and set their 'cache' input to false so they don't save outdated databases in the cache.
   If the cache doesn't exist yet, the Trivy steps will download the databases themselves.
+  Also return the Trivy version to use, declared in trivy-version.Dockerfile next to this action and updated by Dependabot:
+  pass it to the 'version' input of the aquasecurity/trivy-action steps.
 
 outputs:
   cache-matched-key:
     description: Key of the restored cache, or empty if no cache was found
     value: ${{ steps.restore.outputs.cache-matched-key }}
+  trivy-version:
+    description: >
+      Trivy version to pass to the 'version' input of aquasecurity/trivy-action, e.g. v0.76.2.
+      Read from the 'FROM aquasec/trivy:<version>' line of trivy-version.Dockerfile next to this action,
+      which Dependabot updates for each new Trivy release.
+    value: ${{ steps.trivy-version.outputs.version }}
 
 runs:
   using: "composite"
   steps:
+
+    - name: Read the Trivy version
+      id: trivy-version
+      env:
+        DOCKERFILE: ${{ github.action_path }}/trivy-version.Dockerfile
+      run: |
+        version=$(sed -nE 's/^FROM aquasec\/trivy:([0-9][^ ]*).*$/\1/p' "$DOCKERFILE")
+        if [[ -z "$version" ]]; then
+          echo "::error::No 'FROM aquasec/trivy:<version>' line found in $DOCKERFILE"
+          exit 1
+        fi
+        echo "Trivy version: v$version"
+        echo "version=v$version" >> $GITHUB_OUTPUT
+      shell: bash
 
     - name: Get current date
       id: date

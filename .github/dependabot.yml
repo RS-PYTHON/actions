@@ -21,3 +21,12 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "daily"
+
+  # Trivy version used by all the Trivy scans (reusable-check-quality.yml, publish-docker, ...).
+  # Dependabot can't update the 'version' input of aquasecurity/trivy-action, so the version is declared
+  # in a Dockerfile that is never built, read by the restore-trivy-cache action: trivy-version.Dockerfile
+  # (Dependabot reads every file whose name contains "dockerfile").
+  - package-ecosystem: "docker"
+    directory: "/.github/actions/restore-trivy-cache"
+    schedule:
+      interval: "daily"
