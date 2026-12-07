@@ -150,7 +150,7 @@ jobs:
       - if: ${{ steps.check-brew.outputs.install }}
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e #v4.0.1
       - if: ${{ steps.check-brew.outputs.install }}
-        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660
       - if: ${{ steps.check-brew.outputs.install }}
         run: |
           set -x
